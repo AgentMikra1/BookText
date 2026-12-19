@@ -7,7 +7,7 @@ description: Customize book text - colors, animations, fonts, formatting and the
 commands:
   booktext:
     description: Customize the written book you're holding
-    usage: /booktext [gui|author <name|reset>|reset|open|reload]
+    usage: /booktext [gui [page]|edit|button <on|off>|author <name|reset>|reset|open|reload]
     aliases: [bt, customizetext]
 permissions:
   booktext.use:

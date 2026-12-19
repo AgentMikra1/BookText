@@ -12,13 +12,14 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-/** The checked options for one book. Stored as a short string on the book item. */
+/** The checked options for one page. */
 public final class BookStyle {
     public ColorOption color;
     public AnimationOption animation;
     public FontOption font;
     public final Set<FormatOption> formats = EnumSet.noneOf(FormatOption.class);
-    public boolean showButton = true;
+    /** Only read from old (v1) saves, where one style covered the whole book. */
+    boolean legacyShowButton = true;
 
     public boolean isEmpty() { return color == null && animation == null && font == null && formats.isEmpty(); }
 
@@ -29,13 +30,13 @@ public final class BookStyle {
         return "color=" + (color == null ? "" : color.name())
                 + ";anim=" + (animation == null ? "" : animation.name())
                 + ";font=" + (font == null ? "" : font.name())
-                + ";fmt=" + f
-                + ";button=" + (showButton ? "1" : "0");
+                + ";fmt=" + f;
     }
 
-    public static BookStyle parse(String s, boolean defaultButton) {
+    public BookStyle copy() { return parse(serialize()); }
+
+    public static BookStyle parse(String s) {
         BookStyle st = new BookStyle();
-        st.showButton = defaultButton;
         if (s == null) return st;
         for (String part : s.split(";")) {
             int eq = part.indexOf('=');
@@ -46,7 +47,7 @@ public final class BookStyle {
                 case "anim" -> st.animation = StyleOptions.parse(AnimationOption.class, v);
                 case "font" -> st.font = StyleOptions.parse(FontOption.class, v);
                 case "fmt" -> { for (String n : v.split(",")) { FormatOption o = StyleOptions.parse(FormatOption.class, n); if (o != null) st.formats.add(o); } }
-                case "button" -> st.showButton = !"0".equals(v);
+                case "button" -> st.legacyShowButton = !"0".equals(v);
                 default -> { }
             }
         }

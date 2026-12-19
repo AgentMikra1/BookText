@@ -14,12 +14,15 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerEditBookEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 final class BookListener implements Listener {
@@ -36,7 +39,7 @@ final class BookListener implements Listener {
         EquipmentSlot hand = e.getHand() == EquipmentSlot.OFF_HAND ? EquipmentSlot.OFF_HAND : EquipmentSlot.HAND;
         e.setCancelled(true);
         if (p.isSneaking() && p.hasPermission("booktext.use") && plugin.getConfig().getBoolean("open-menu-on-sneak-click", true)) {
-            plugin.openMenu(p, hand);
+            plugin.openMenu(p, hand, 0);
         } else {
             plugin.openStyledBook(p, hand);
         }
@@ -52,6 +55,17 @@ final class BookListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDrag(InventoryDragEvent e) {
         if (e.getInventory().getHolder() instanceof CustomizeMenu) e.setCancelled(true);
+    }
+
+    /** A book BookText unlocked for editing: when the player clicks Done (or Sign), turn it back into the signed book. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEditBook(PlayerEditBookEvent e) {
+        Player p = e.getPlayer();
+        int slot = e.getSlot();
+        if (!plugin.isBeingEdited(slot < 0 ? p.getInventory().getItemInOffHand() : p.getInventory().getItem(slot))) return;
+        List<String> pages = new ArrayList<>(e.getNewBookMeta().getPages());
+        String signedTitle = e.isSigning() ? e.getNewBookMeta().getTitle() : null;
+        Bukkit.getScheduler().runTask(plugin, () -> plugin.finishEditing(p, slot, pages, signedTitle));
     }
 
     /** Captures the new author name after "Change Signed Author" was clicked. */
