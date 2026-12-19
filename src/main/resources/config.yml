@@ -1,0 +1,19 @@
+# BookText config
+button:
+  # The clickable line added to the top of page 1 when a book is opened.
+  text: "✎ Customize Text"
+  # Show the button on books that haven't been customized yet.
+  default-visible: true
+
+# Sneak + right-click a written book to jump straight into the menu.
+open-menu-on-sneak-click: true
+
+# Animations and the 4 custom fonts need BookText-ResourcePack.zip on the client.
+# Either merge it into your server's existing pack (recommended if you already have one),
+# or upload the zip somewhere with a direct download link and let the plugin send it.
+resource-pack:
+  send-on-join: false
+  url: ""
+  sha1: ""
+  required: false
+  prompt: "BookText: fonts & text animations for books"

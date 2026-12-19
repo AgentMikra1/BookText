@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>dev.mikra</groupId>
+  <artifactId>booktext</artifactId>
+  <version>1.0.0</version>
+  <name>BookText</name>
+  <packaging>jar</packaging>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <!-- Normal build: compiles against the real Paper API. -->
+  <profiles>
+    <profile>
+      <id>paper</id>
+      <activation><activeByDefault>true</activeByDefault></activation>
+      <repositories>
+        <repository><id>papermc</id><url>https://repo.papermc.io/repository/maven-public/</url></repository>
+      </repositories>
+      <dependencies>
+        <dependency>
+          <groupId>io.papermc.paper</groupId>
+          <artifactId>paper-api</artifactId>
+          <version>1.21.11-R0.1-SNAPSHOT</version>
+          <scope>provided</scope>
+        </dependency>
+      </dependencies>
+    </profile>
+
+    <!-- Offline build (mvn -Pstubs package): compiles against tiny API stubs + Adventure from Maven Central.
+         The stubs are stripped from the jar; at runtime the server's real Paper API is used. -->
+    <profile>
+      <id>stubs</id>
+      <dependencies>
+        <dependency>
+          <groupId>net.kyori</groupId>
+          <artifactId>adventure-api</artifactId>
+          <version>4.17.0</version>
+          <scope>provided</scope>
+        </dependency>
+        <dependency>
+          <groupId>net.kyori</groupId>
+          <artifactId>adventure-text-serializer-plain</artifactId>
+          <version>4.17.0</version>
+          <scope>provided</scope>
+        </dependency>
+      </dependencies>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>build-helper-maven-plugin</artifactId>
+            <version>3.6.0</version>
+            <executions>
+              <execution>
+                <id>add-stubs</id><phase>generate-sources</phase><goals><goal>add-source</goal></goals>
+                <configuration><sources><source>src/stubs/java</source></sources></configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-jar-plugin</artifactId>
+            <version>3.4.2</version>
+            <configuration><excludes><exclude>org/bukkit/**</exclude><exclude>io/papermc/**</exclude></excludes></configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+
+  <build>
+    <finalName>BookText-${project.version}</finalName>
+    <resources>
+      <resource><directory>src/main/resources</directory><filtering>true</filtering></resource>
+    </resources>
+  </build>
+</project>

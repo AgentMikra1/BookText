@@ -1,0 +1,18 @@
+name: BookText
+version: '${project.version}'
+main: dev.mikra.booktext.BookTextPlugin
+api-version: '1.21'
+author: Mikra
+description: Customize book text - colors, animations, fonts, formatting and the signed author.
+commands:
+  booktext:
+    description: Customize the written book you're holding
+    usage: /booktext [gui|author <name|reset>|reset|open|reload]
+    aliases: [bt, customizetext]
+permissions:
+  booktext.use:
+    description: Use the Customize Text menu
+    default: true
+  booktext.reload:
+    description: Reload the config
+    default: op
